@@ -1,5 +1,6 @@
 import { NewAgencyForm } from "@/components/admin/new-agency-form";
 import { Notice } from "@/components/shell/notice";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { AGENCY_TIERS } from "@/lib/agency/tiers";
 import { createSupabaseAgencyAdminRepo } from "@/lib/agency/supabase-admin-repo";
 import { t } from "@/lib/i18n";
@@ -7,6 +8,7 @@ import { t } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 
 export default async function AdminAgencies() {
+  await requireAdmin(); // the list is read with the service role, so the page itself must check
   let rows;
   try {
     rows = await createSupabaseAgencyAdminRepo().list();

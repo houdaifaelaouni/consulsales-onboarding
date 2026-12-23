@@ -33,7 +33,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <ClientDetail client={client} now={new Date().toISOString()} backHref="/admin" />
+      <ClientDetail client={client} now={new Date().toISOString()} backHref="/admin/clients" />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pb-12 lg:px-8">
         {isAdminViewer && ws && isPlanKey(ws.plan) && (
           <BillingControls

@@ -47,6 +47,15 @@ export const INTEGRATIONS: Integration[] = [
     ],
   },
   {
+    id: "website", title: "Website", purpose: "Brings website leads into the CRM and tells the SEO check which site to read.",
+    getItFrom: "Make up one long random string and save it here. Put the same string in the website's Vercel project as ADMIN_LEADS_SECRET, and the address below as ADMIN_LEADS_URL.",
+    unlocks: "Every form on the website lands in Leads & CRM within seconds.", webhookPath: "/api/leads",
+    vars: [
+      { name: "LEADS_INGEST_SECRET", kind: "secret", required: false, purpose: "Proves a lead really comes from your website.", example: "a long random string" },
+      { name: "WEBSITE_URL", kind: "config", required: false, purpose: "Site the SEO check reads. Uses https://consulsales.com when empty.", example: "https://consulsales.com" },
+    ],
+  },
+  {
     id: "whop", title: "Whop", purpose: "Checkout and stage payments.", getItFrom: "Whop dashboard → Developer → API keys and Webhooks.",
     unlocks: "Stage-1 checkout, automatic workspace creation, later stage invoices.", webhookPath: "/api/webhooks/whop",
     vars: [

@@ -6,7 +6,7 @@ import { landingFor } from "@/lib/auth/access";
 import { getViewer } from "@/lib/auth/viewer";
 import { firstName } from "@/lib/home";
 import { t } from "@/lib/i18n";
-import { ADMIN_NAV } from "@/lib/nav";
+import { ADMIN_NAV, DELIVERY_NAV } from "@/lib/nav";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (verdict !== "ok") redirect(verdict);
   return (
     <DashboardShell
-      items={ADMIN_NAV} homeHref="/admin" areaLabel={t("area.admin")} canSignOut
+      items={viewer.isAdmin ? ADMIN_NAV : DELIVERY_NAV} homeHref={viewer.isAdmin ? "/admin" : "/admin/clients"} areaLabel={t("area.admin")} canSignOut
       user={{ name: firstName(viewer.name, viewer.email), email: viewer.email }}
       footer={<AreaSwitch to="client" />}
     >

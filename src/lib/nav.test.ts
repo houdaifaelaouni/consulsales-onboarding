@@ -25,7 +25,9 @@ describe("activeHref", () => {
     expect(activeHref("/demo/review/icp", DEMO_NAV)).toBe("/demo/review");
     expect(activeHref("/demo/admin/mono-agency", DEMO_NAV)).toBe("/demo/admin");
     expect(activeHref("/somewhere/else", DEMO_NAV)).toBeUndefined();
-    expect(activeHref("/admin/clients/mono", ADMIN_NAV)).toBe("/admin");
+    expect(activeHref("/admin/clients/mono", ADMIN_NAV)).toBe("/admin/clients");
+    expect(activeHref("/admin", ADMIN_NAV)).toBe("/admin");
+    expect(activeHref("/admin/crm/new", ADMIN_NAV)).toBe("/admin/crm");
     expect(activeHref("/admin/integrations", ADMIN_NAV)).toBe("/admin/integrations");
     expect(activeHref("/app/deliverables/icp", APP_NAV)).toBe("/app/deliverables");
   });

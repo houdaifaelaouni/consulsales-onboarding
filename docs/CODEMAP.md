@@ -1,7 +1,7 @@
 # Code map
 
 Read this first. It says what lives where, so you do not have to search the whole repo. Keep it short and update it in the
-same PR when a structure changes. Last checked against main at migration `20261115001000`.
+same PR when a structure changes. Last checked at migration `20261223000100`.
 
 ## One feature = one vertical slice
 `src/app/<route>/page.tsx` (server: loads data, checks the viewer) -> `src/components/<area>/*.tsx` (screen) ->
@@ -15,14 +15,16 @@ same PR when a structure changes. Last checked against main at migration `202611
 |---|---|
 | Public | `page.tsx` (redirect), `login/page.tsx` (password, email link, sign-up, PIN keypad), `health/`, `auth/callback`, `auth/signout` |
 | Client `/app` (needs sign-in) | `app/page.tsx` home + tasks, `intake`, `access`, `deliverables` (+ `[id]`), `payments`, `booking` (still a sample), `account` (password + PIN) |
-| Admin `/admin` (admin only, layout guard) | `page.tsx` board, `clients/[id]` (detail + delivery panel), `integrations` (+ `actions.ts` saves keys to Vercel) |
-| API | `api/webhooks/whop` (payment -> workspace), `api/auth/pin-login` |
+| Admin `/admin` (admin only, layout guard) | `page.tsx` business overview, `crm` (+ `new`, `[id]`, `actions.ts`), `clients` board (the only screen a delivery lead gets; the others call `requireAdmin()`), `clients/[id]` (detail + delivery panel), `seo` (+ `actions.ts`), `agencies`, `integrations` (+ `actions.ts` saves keys to Vercel) |
+| API | `api/webhooks/whop` (payment -> workspace), `api/auth/pin-login`, `api/leads` (website -> CRM, shared secret in `x-leads-secret`) |
 | Demo | `demo/*`, `welcome` (sample data, public) |
 
 ## Library map (`src/lib`)
 - `auth/`: `viewer.ts` (who is signed in + roles), `access.ts` (staff?), `paths.ts`, `pin.ts` (rules), `pin-status.ts` (server), `password.ts`, `secure-prompt.ts`.
 - `supabase/`: `client.ts` (browser), `server.ts` (cookies), `admin.ts` (SERVICE ROLE, server only).
 - `intake/`, `access/`, `review/`, `payments-ui/`, `admin/`, `booking/`, `welcome/`, `home.ts`: pure logic + mappers + tests per screen.
+- `crm/`: `bant.ts` (call score and verdict, same rules as the SQL `crm_bant_verdict`), `logic.ts` (search, tiers), `ingest.ts` (website or Sheet row -> lead), `csv.ts`, `form.ts`, `rows.ts`, `load.ts`.
+- `seo/`: `audit.ts` (page checks and score, pure), `crawl.ts` (reads the sitemap of `WEBSITE_URL`), `load.ts`. `overview/logic.ts`: who to work on first.
 - `onboarding/`: `provision.ts` (payment -> workspace steps), `supabase-repo.ts` (the database calls), `attach.ts`.
 - `payments/`: provider-neutral interface (`types.ts`, `index.ts`), `whop.ts` (the only Whop code).
 - `integrations/`: `config.ts` (every key the app needs; `.env.example` is generated from it), `vercel.ts` (saving keys).
@@ -47,12 +49,14 @@ same PR when a structure changes. Last checked against main at migration `202611
 | 0900 | users may edit only name and locale; email unique and follows auth |
 | 1000 | event_log insert allow-list; approvals lock rows and name the version |
 | 20261122000100 | `agency`, `agency_member`, `workspace.agency_id`; tier room limit enforced by a trigger on workspace insert (free = 1 total, paid = N per month) |
+| 20261223000100 | `crm_lead`, `crm_activity`, `seo_run` (admin only, no workspace_id: they belong to the business, not a client); `crm_ingest` (service role only, one lead per email); the proposal lock and the stage log are triggers |
 Each migration has a test in `supabase/tests/rls_*.sql` (ends with a "passed" select). Run both in the SQL editor; CI does not run them yet.
 
 ## Rules the database enforces (do not move these to the UI)
 - Clients cannot write `invoice`, approve by direct update, or edit versions. Only the checked functions and triggers do.
 - Approving names the version on screen and it must be the newest. No new version during review.
 - `event_log` is append-only; members may insert only `intake.saved` with a count.
+- A lead cannot move to "Proposal sent" unless its BANT score allows it or a written reason is saved.
 - `user_pin` is unreadable from the browser; only the service role calls `pin_*`.
 
 ## Gotchas learned the hard way
