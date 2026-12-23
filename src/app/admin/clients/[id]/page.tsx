@@ -4,6 +4,7 @@ import { BillingControls } from "@/components/admin/billing-controls";
 import { DeliveryPanel } from "@/components/review/delivery-panel";
 import { billingRows } from "@/lib/admin/billing";
 import { getViewer } from "@/lib/auth/viewer";
+import { requireArea } from "@/lib/biz/guard";
 import { isPlanKey } from "@/lib/plans";
 import { loadAdminClients } from "@/lib/admin/load";
 import { loadDeliverables } from "@/lib/review/load";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminClient({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await requireArea("clients");
   // A malformed id would make the query error; treat it as not found.
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [client] = await loadAdminClients(id);
@@ -33,7 +35,7 @@ export default async function AdminClient({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <ClientDetail client={client} now={new Date().toISOString()} backHref="/admin" />
+      <ClientDetail client={client} now={new Date().toISOString()} backHref="/admin/clients" />
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pb-12 lg:px-8">
         {isAdminViewer && ws && isPlanKey(ws.plan) && (
           <BillingControls

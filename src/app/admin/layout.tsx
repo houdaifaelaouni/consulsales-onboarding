@@ -1,28 +1,15 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AreaSwitch } from "@/components/shell/area-switch";
-import { DashboardShell } from "@/components/shell/dashboard-shell";
-import { landingFor } from "@/lib/auth/access";
+import { BizShell } from "@/components/biz/shell";
 import { getViewer } from "@/lib/auth/viewer";
-import { firstName } from "@/lib/home";
-import { t } from "@/lib/i18n";
-import { ADMIN_NAV } from "@/lib/nav";
+import { getMember } from "@/lib/biz/guard";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 
-/** Admin side. Checked on the server on every request: a client who opens /admin is sent back to /app. */
+/** The team's dashboard. Checked on the server on every request: a client who opens /admin is sent back to /app. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const viewer = await getViewer();
-  if (!viewer) redirect("/login");
-  const verdict = landingFor("admin", viewer);
-  if (verdict !== "ok") redirect(verdict);
-  return (
-    <DashboardShell
-      items={ADMIN_NAV} homeHref="/admin" areaLabel={t("area.admin")} canSignOut
-      user={{ name: firstName(viewer.name, viewer.email), email: viewer.email }}
-      footer={<AreaSwitch to="client" />}
-    >
-      {children}
-    </DashboardShell>
-  );
+  const me = await getMember();
+  if (!me) redirect((await getViewer()) ? "/app" : "/login");
+  return <BizShell me={me} base="/admin" startOpen={(await cookies()).get("biz_sidebar")?.value !== "0"}>{children}</BizShell>;
 }

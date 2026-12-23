@@ -13,6 +13,7 @@ export const DEMO_NAV: NavItem[] = [
   { href: "/demo/booking", label: "nav.booking", icon: "booking" },
   { href: "/demo/admin", label: "nav.clients", icon: "clients" },
   { href: "/demo/integrations", label: "nav.integrations", icon: "integrations" },
+  { href: "/demo/business", label: "area.admin", icon: "overview" },
   { href: "/welcome", label: "nav.welcome", icon: "welcome" },
 ];
 
@@ -28,20 +29,12 @@ export const APP_NAV: NavItem[] = [
   { href: "/app/account", label: "nav.account", icon: "account" },
 ];
 
-/** Admin side: the team's tools. Never shown to clients. */
-export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "nav.adminClients", icon: "clients" },
-  { href: "/admin/agencies", label: "nav.adminAgencies", icon: "clients" },
-  { href: "/admin/integrations", label: "nav.integrations", icon: "integrations" },
-];
-
 /**
  * A link is active on its own page and on pages beneath it (/demo/review/icp keeps "Deliverables" lit).
  * Index routes such as /app and /demo only match exactly, otherwise they would be active everywhere under them.
  */
 export function isActive(pathname: string, href: string, opts: { exact?: boolean } = {}): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (href === "/admin") return path === href || path.startsWith("/admin/clients/"); // the clients board owns its detail pages
   if (opts.exact || href === "/app" || href === "/demo") return path === href;
   return path === href || path.startsWith(`${href}/`);
 }

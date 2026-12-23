@@ -2,11 +2,13 @@ import { NewAgencyForm } from "@/components/admin/new-agency-form";
 import { Notice } from "@/components/shell/notice";
 import { AGENCY_TIERS } from "@/lib/agency/tiers";
 import { createSupabaseAgencyAdminRepo } from "@/lib/agency/supabase-admin-repo";
+import { requireArea } from "@/lib/biz/guard";
 import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminAgencies() {
+  await requireArea("admin"); // reads with the service key, so delivery leads must never get here
   let rows;
   try {
     rows = await createSupabaseAgencyAdminRepo().list();

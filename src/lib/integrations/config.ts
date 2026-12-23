@@ -111,6 +111,11 @@ export const INTEGRATIONS: Integration[] = [
     ],
   },
   {
+    id: "leads", title: "Website leads", purpose: "Sends every form on your website to the dashboard.", getItFrom: "Make a long random string yourself (for example 32 random characters). The website needs the same value as ADMIN_LEADS_SECRET.",
+    unlocks: "New leads appear in the dashboard by themselves.",
+    vars: [{ name: "LEADS_INGEST_SECRET", kind: "secret", required: false, purpose: "Shared secret the website sends with each lead.", example: "a long random string" }],
+  },
+  {
     id: "sentry", title: "Sentry", purpose: "Error tracking.", getItFrom: "Sentry → Project Settings → Client Keys and Auth Tokens.",
     unlocks: "Alerts when something breaks for a client.",
     vars: [
